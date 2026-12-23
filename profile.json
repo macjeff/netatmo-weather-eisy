@@ -1,0 +1,639 @@
+{
+  "editors": [
+    {
+      "id": "nt_online",
+      "ranges": [
+        {
+          "uom": "2",
+          "subset": "0,1",
+          "names": {
+            "0": "Offline",
+            "1": "Online"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nt_temp",
+      "ranges": [
+        {
+          "uom": "4",
+          "min": -60,
+          "max": 100,
+          "step": 0.1,
+          "prec": 1
+        },
+        {
+          "uom": "17",
+          "min": -70,
+          "max": 160,
+          "step": 0.1,
+          "prec": 1
+        }
+      ]
+    },
+    {
+      "id": "nt_hum",
+      "ranges": [
+        {
+          "uom": "22",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "prec": 0
+        }
+      ]
+    },
+    {
+      "id": "nt_co2",
+      "ranges": [
+        {
+          "uom": "54",
+          "min": 0,
+          "max": 5000,
+          "step": 1,
+          "prec": 0
+        }
+      ]
+    },
+    {
+      "id": "nt_noise",
+      "ranges": [
+        {
+          "uom": "12",
+          "min": 0,
+          "max": 200,
+          "step": 1,
+          "prec": 0
+        }
+      ]
+    },
+    {
+      "id": "nt_press",
+      "ranges": [
+        {
+          "uom": "117",
+          "min": 800,
+          "max": 1200,
+          "step": 0.1,
+          "prec": 1
+        },
+        {
+          "uom": "23",
+          "min": 20,
+          "max": 35,
+          "step": 0.01,
+          "prec": 2
+        }
+      ]
+    },
+    {
+      "id": "nt_trend",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0,1,2,99",
+          "names": {
+            "0": "Stable",
+            "1": "Up",
+            "2": "Down",
+            "99": "Unknown"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nt_age",
+      "ranges": [
+        {
+          "uom": "44",
+          "min": 0,
+          "max": 525600,
+          "step": 1,
+          "prec": 0
+        }
+      ]
+    },
+    {
+      "id": "nt_batt",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0,1,2,3,4,5,99",
+          "names": {
+            "0": "Maximum",
+            "1": "Full",
+            "2": "High",
+            "3": "Medium",
+            "4": "Low",
+            "5": "Very Low",
+            "99": "Unknown"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nt_rf",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0,1,2,99",
+          "names": {
+            "0": "Strong",
+            "1": "Medium",
+            "2": "Low",
+            "99": "Unknown"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nt_rain",
+      "ranges": [
+        {
+          "uom": "105",
+          "min": 0,
+          "max": 100,
+          "step": 0.01,
+          "prec": 2
+        },
+        {
+          "uom": "82",
+          "min": 0,
+          "max": 2500,
+          "step": 0.1,
+          "prec": 1
+        }
+      ]
+    },
+    {
+      "id": "nt_wind",
+      "ranges": [
+        {
+          "uom": "48",
+          "min": 0,
+          "max": 300,
+          "step": 0.1,
+          "prec": 1
+        },
+        {
+          "uom": "32",
+          "min": 0,
+          "max": 500,
+          "step": 0.1,
+          "prec": 1
+        }
+      ]
+    },
+    {
+      "id": "nt_angle",
+      "ranges": [
+        {
+          "uom": "14",
+          "min": 0,
+          "max": 360,
+          "step": 1,
+          "prec": 0
+        }
+      ]
+    },
+    {
+      "id": "ED_CONTROLLER_ST",
+      "ranges": [
+        {
+          "subset": "0,1",
+          "uom": "25",
+          "names": {
+            "0": "Not Connected",
+            "1": "Connected"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nt_stamp",
+      "ranges": [
+        {
+          "uom": "151",
+          "min": 0,
+          "max": 4294967295,
+          "prec": 0
+        }
+      ]
+    }
+  ],
+  "linkdefs": [],
+  "nodedefs": [
+    {
+      "id": "controller",
+      "name": "Netatmo Weather",
+      "icon": "GenericCtl",
+      "properties": [
+        {
+          "id": "ST",
+          "name": "Status",
+          "editor": "ED_CONTROLLER_ST"
+        },
+        {
+          "id": "GV5",
+          "name": "Last update",
+          "editor": "nt_stamp"
+        }
+      ],
+      "cmds": {
+        "sends": [],
+        "accepts": [
+          {
+            "id": "DISCOVER",
+            "name": "Discover",
+            "native": "false"
+          },
+          {
+            "id": "UPDATE",
+            "name": "Force Update",
+            "native": "false"
+          },
+          {
+            "id": "RESTART",
+            "name": "Restart Plugin",
+            "native": "false"
+          }
+        ]
+      },
+      "links": {
+        "ctl": [],
+        "rsp": []
+      }
+    },
+    {
+      "id": "mainunit",
+      "name": "Netatmo Main Unit",
+      "icon": "Sensor",
+      "properties": [
+        {
+          "id": "ST",
+          "name": "Connected",
+          "editor": "nt_online"
+        },
+        {
+          "id": "CLITEMP",
+          "name": "Temperature",
+          "editor": "nt_temp"
+        },
+        {
+          "id": "CO2LVL",
+          "name": "CO2 Level",
+          "editor": "nt_co2"
+        },
+        {
+          "id": "CLIHUM",
+          "name": "Humidity",
+          "editor": "nt_hum"
+        },
+        {
+          "id": "GV3",
+          "name": "Noise",
+          "editor": "nt_noise"
+        },
+        {
+          "id": "BARPRES",
+          "name": "Barometric Pressure",
+          "editor": "nt_press"
+        },
+        {
+          "id": "GV5",
+          "name": "Absolute Pressure",
+          "editor": "nt_press"
+        },
+        {
+          "id": "GV6",
+          "name": "Min Temperature",
+          "editor": "nt_temp"
+        },
+        {
+          "id": "GV7",
+          "name": "Max Temperature",
+          "editor": "nt_temp"
+        },
+        {
+          "id": "GV8",
+          "name": "Temperature Trend",
+          "editor": "nt_trend"
+        },
+        {
+          "id": "GV10",
+          "name": "Time since measurement",
+          "editor": "nt_age"
+        },
+        {
+          "id": "GV11",
+          "name": "Wi-Fi Status",
+          "editor": "nt_rf"
+        },
+        {
+          "id": "GV12",
+          "name": "Last reading time",
+          "editor": "nt_stamp"
+        }
+      ],
+      "cmds": {
+        "sends": [],
+        "accepts": [
+          {
+            "id": "UPDATE",
+            "name": "Force Update",
+            "native": "false"
+          }
+        ]
+      },
+      "links": {
+        "ctl": [],
+        "rsp": []
+      }
+    },
+    {
+      "id": "indoor",
+      "name": "Netatmo Indoor Module",
+      "icon": "Sensor",
+      "properties": [
+        {
+          "id": "ST",
+          "name": "Connected",
+          "editor": "nt_online"
+        },
+        {
+          "id": "CLITEMP",
+          "name": "Temperature",
+          "editor": "nt_temp"
+        },
+        {
+          "id": "CO2LVL",
+          "name": "CO2 Level",
+          "editor": "nt_co2"
+        },
+        {
+          "id": "CLIHUM",
+          "name": "Humidity",
+          "editor": "nt_hum"
+        },
+        {
+          "id": "GV3",
+          "name": "Min Temperature",
+          "editor": "nt_temp"
+        },
+        {
+          "id": "GV4",
+          "name": "Max Temperature",
+          "editor": "nt_temp"
+        },
+        {
+          "id": "GV5",
+          "name": "Temperature Trend",
+          "editor": "nt_trend"
+        },
+        {
+          "id": "GV6",
+          "name": "Time since measurement",
+          "editor": "nt_age"
+        },
+        {
+          "id": "GV7",
+          "name": "Battery",
+          "editor": "nt_batt"
+        },
+        {
+          "id": "GV8",
+          "name": "RF Status",
+          "editor": "nt_rf"
+        },
+        {
+          "id": "GV9",
+          "name": "Last reading time",
+          "editor": "nt_stamp"
+        }
+      ],
+      "cmds": {
+        "sends": [],
+        "accepts": [
+          {
+            "id": "UPDATE",
+            "name": "Force Update",
+            "native": "false"
+          }
+        ]
+      },
+      "links": {
+        "ctl": [],
+        "rsp": []
+      }
+    },
+    {
+      "id": "outdoor",
+      "name": "Netatmo Outdoor Module",
+      "icon": "Sensor",
+      "properties": [
+        {
+          "id": "ST",
+          "name": "Connected",
+          "editor": "nt_online"
+        },
+        {
+          "id": "CLITEMP",
+          "name": "Temperature",
+          "editor": "nt_temp"
+        },
+        {
+          "id": "CLIHUM",
+          "name": "Humidity",
+          "editor": "nt_hum"
+        },
+        {
+          "id": "GV2",
+          "name": "Min Temperature",
+          "editor": "nt_temp"
+        },
+        {
+          "id": "GV3",
+          "name": "Max Temperature",
+          "editor": "nt_temp"
+        },
+        {
+          "id": "GV4",
+          "name": "Temperature Trend",
+          "editor": "nt_trend"
+        },
+        {
+          "id": "GV5",
+          "name": "Time since measurement",
+          "editor": "nt_age"
+        },
+        {
+          "id": "GV6",
+          "name": "Battery",
+          "editor": "nt_batt"
+        },
+        {
+          "id": "GV7",
+          "name": "RF Status",
+          "editor": "nt_rf"
+        },
+        {
+          "id": "GV8",
+          "name": "Last reading time",
+          "editor": "nt_stamp"
+        }
+      ],
+      "cmds": {
+        "sends": [],
+        "accepts": [
+          {
+            "id": "UPDATE",
+            "name": "Force Update",
+            "native": "false"
+          }
+        ]
+      },
+      "links": {
+        "ctl": [],
+        "rsp": []
+      }
+    },
+    {
+      "id": "rain",
+      "name": "Netatmo Rain Gauge",
+      "icon": "Sensor",
+      "properties": [
+        {
+          "id": "ST",
+          "name": "Connected",
+          "editor": "nt_online"
+        },
+        {
+          "id": "GV0",
+          "name": "Rain",
+          "editor": "nt_rain"
+        },
+        {
+          "id": "GV1",
+          "name": "Sum Rain 1h",
+          "editor": "nt_rain"
+        },
+        {
+          "id": "GV2",
+          "name": "Sum Rain 24h",
+          "editor": "nt_rain"
+        },
+        {
+          "id": "GV3",
+          "name": "Time since measurement",
+          "editor": "nt_age"
+        },
+        {
+          "id": "GV4",
+          "name": "Battery",
+          "editor": "nt_batt"
+        },
+        {
+          "id": "GV5",
+          "name": "RF Status",
+          "editor": "nt_rf"
+        },
+        {
+          "id": "GV6",
+          "name": "Last reading time",
+          "editor": "nt_stamp"
+        }
+      ],
+      "cmds": {
+        "sends": [],
+        "accepts": [
+          {
+            "id": "UPDATE",
+            "name": "Force Update",
+            "native": "false"
+          }
+        ]
+      },
+      "links": {
+        "ctl": [],
+        "rsp": []
+      }
+    },
+    {
+      "id": "wind",
+      "name": "Netatmo Wind Gauge",
+      "icon": "Sensor",
+      "properties": [
+        {
+          "id": "ST",
+          "name": "Connected",
+          "editor": "nt_online"
+        },
+        {
+          "id": "GV0",
+          "name": "Wind Strength",
+          "editor": "nt_wind"
+        },
+        {
+          "id": "GV1",
+          "name": "Wind Angle",
+          "editor": "nt_angle"
+        },
+        {
+          "id": "GV2",
+          "name": "Gust Strength",
+          "editor": "nt_wind"
+        },
+        {
+          "id": "GV3",
+          "name": "Gust Angle",
+          "editor": "nt_angle"
+        },
+        {
+          "id": "GV4",
+          "name": "Max Wind Strength",
+          "editor": "nt_wind"
+        },
+        {
+          "id": "GV5",
+          "name": "Max Wind Angle",
+          "editor": "nt_angle"
+        },
+        {
+          "id": "GV6",
+          "name": "Time since measurement",
+          "editor": "nt_age"
+        },
+        {
+          "id": "GV7",
+          "name": "Battery",
+          "editor": "nt_batt"
+        },
+        {
+          "id": "GV8",
+          "name": "RF Status",
+          "editor": "nt_rf"
+        },
+        {
+          "id": "GV9",
+          "name": "Last reading time",
+          "editor": "nt_stamp"
+        }
+      ],
+      "cmds": {
+        "sends": [],
+        "accepts": [
+          {
+            "id": "UPDATE",
+            "name": "Force Update",
+            "native": "false"
+          }
+        ]
+      },
+      "links": {
+        "ctl": [],
+        "rsp": []
+      }
+    }
+  ]
+}
