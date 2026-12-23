@@ -19,18 +19,40 @@ At this time there is no way to upgrade to Pro due to limitations on the UD side
 
 ## Updating from the earlier NetatmoWeather (0.x)
 
-- **Sign-in has changed:** the Authenticate button is gone. Follow Setup below and paste a refresh token.
+- **Sign-in has changed:** sign in again, either way under Signing in.
 - The controller's address changed from `controller` to `ctl`. Check programs that used the controller.
 
-## Setup
+## Signing in: which way should I use?
 
-1. Go to https://dev.netatmo.com/apps, sign in with your Netatmo account and create an app (or open your app).
+**Press Authenticate.** It is the best choice for almost everyone, with nothing to set up:
+
+1. Leave **clientID**, **clientSecret** and **refresh_token** empty.
+2. Press **Authenticate** on the plugin's page.
+3. Sign in to Netatmo and press **Accept**. Done.
+
+The plugin never sees your Netatmo password and only asks to read your weather station.
+
+**Already signed in with your own app and it works?** Change nothing.
+
+### Your own Netatmo app (only if you need it)
+
+Use this if the button does not work for you, or you want your own request limit.
+
+1. Go to https://dev.netatmo.com/apps, sign in with your Netatmo account and create an app.
 2. In the plugin's configuration enter **clientID** and **clientSecret** from that page.
-3. On the same page use **Token generator**: tick the scope **read_station**, press **Generate Token**, and paste the **Refresh Token** (not the access token) into **refresh_token**.
-4. Set **TEMP_UNIT**: `F` for Fahrenheit, inches, mph and inHg, or `C` for Celsius, millimeters, km/h and millibars.
-5. Save, then restart the plugin.
+3. On the same page use **Token generator**: tick **read_station**, press **Generate Token**, and paste the **Refresh Token** (not the access token) into **refresh_token**.
+4. Save, then restart the plugin.
 
-The plugin saves the newest token itself. Paste a new one only if the plugin says Netatmo refused the sign-in.
+### If it does not work
+
+- **No Authenticate button, or an error after pressing it:** use your own app, above.
+- **"Sign-in was refused":** sign in again the way you did before.
+- **"Could not read the station":** usually Netatmo is busy. The plugin tries again by itself.
+- Whichever way you signed in last is the one used.
+
+## Units
+
+Set **TEMP_UNIT**: `F` for Fahrenheit, inches, mph and inHg, or `C` for Celsius, millimeters, km/h and millibars.
 
 ## Webhooks (Pro)
 
@@ -40,7 +62,7 @@ Polling never stops. The plugin still reads your station about every 10 minutes,
 
 **Setting up webhooks**
 
-1. Finish the sign-in setup above.
+1. Sign in (see Signing in above).
 2. Turn on PG3 Remote Access for your eisy: log in at https://my.isy.io, then **Select Tool | PG3 | Remote connection**. It should read **Current status: Connected**. If you have to turn it on, your eisy will reboot.
 3. In the plugin's configuration leave **Use webhooks** checked (it is on by default).
 4. Restart the plugin. It tests the connection and registers your eisy's address with your Netatmo app.

@@ -22,7 +22,7 @@ class Controller(udi_interface.Node):
         # Synchronization for __start()'s wait-for-configDone gate (see __configDoneHandler).
         self.configDone = threading.Condition()
         self.configDoneAlready = False
-        self.poly.setCustomParamsDoc("## NetatmoWeather setup\n\n1. Go to https://dev.netatmo.com/apps, sign in with your Netatmo account and create an app (or open your app).\n2. In the plugin's configuration enter **clientID** and **clientSecret** from that page.\n3. On the same page use **Token generator**: tick the scope **read_station**, press **Generate Token**, and paste the **Refresh Token** (not the access token) into **refresh_token**.\n4. Set **TEMP_UNIT**: `F` for Fahrenheit, inches, mph and inHg, or `C` for Celsius, millimeters, km/h and millibars.\n5. Save, then restart the plugin.\n\nThe plugin saves the newest token itself. Paste a new one only if the plugin says Netatmo refused the sign-in.\n\n## Standard and Pro\n\n- **Standard** reads your station about every 10 minutes.\n- **Pro** does the same and adds webhooks: Netatmo sends your readings straight to your eisy when your station uploads them, instead of the plugin only asking for them.\n\nAt this time there is no way to upgrade to Pro due to limitations on the UD side.\n\n## Also\n\n- **Station on/off:** each weather station on your account gets a configuration line named **Station <name>**. `1` includes it (the default). Set it to `0` and save: its devices are removed at the next reading (or press **Force Update**). Set it back to `1` to add them again.\n- **Last update** on the controller shows when your station was last read.\n- The plugin restarts itself if its scheduled reads stop for an hour. To change that, add a configuration line **WATCHDOG_TIMEOUT** (seconds, `0` turns it off).\n- **Force Update** (controller or any device) reads the station right away. **Restart Plugin** restarts without removing anything.\n- A module's **Connected** item shows Offline when Netatmo says it is unreachable. The controller **Status** shows Not Connected when the plugin cannot reach Netatmo.\n")
+        self.poly.setCustomParamsDoc("## NetatmoWeather setup\n\n## Signing in: which way should I use?\n\n**Press Authenticate.** It is the best choice for almost everyone, with nothing to set up:\n\n1. Leave **clientID**, **clientSecret** and **refresh_token** empty.\n2. Press **Authenticate** on the plugin's page.\n3. Sign in to Netatmo and press **Accept**. Done.\n\nThe plugin never sees your Netatmo password and only asks to read your weather station.\n\n**Already signed in with your own app and it works?** Change nothing.\n\n### Your own Netatmo app (only if you need it)\n\nUse this if the button does not work for you, or you want your own request limit.\n\n1. Go to https://dev.netatmo.com/apps, sign in with your Netatmo account and create an app.\n2. In the plugin's configuration enter **clientID** and **clientSecret** from that page.\n3. On the same page use **Token generator**: tick **read_station**, press **Generate Token**, and paste the **Refresh Token** (not the access token) into **refresh_token**.\n4. Save, then restart the plugin.\n\n### If it does not work\n\n- **No Authenticate button, or an error after pressing it:** use your own app, above.\n- **\"Sign-in was refused\":** sign in again the way you did before.\n- **\"Could not read the station\":** usually Netatmo is busy. The plugin tries again by itself.\n- Whichever way you signed in last is the one used.\n\n## Units\n\nSet **TEMP_UNIT**: `F` for Fahrenheit, inches, mph and inHg, or `C` for Celsius, millimeters, km/h and millibars.\n\n## Standard and Pro\n\n- **Standard** reads your station about every 10 minutes.\n- **Pro** does the same and adds webhooks: Netatmo sends your readings straight to your eisy when your station uploads them, instead of the plugin only asking for them.\n\nAt this time there is no way to upgrade to Pro due to limitations on the UD side.\n\n## Also\n\n- **Station on/off:** each weather station on your account gets a configuration line named **Station <name>**. `1` includes it (the default). Set it to `0` and save: its devices are removed at the next reading (or press **Force Update**). Set it back to `1` to add them again.\n- **Last update** on the controller shows when your station was last read.\n- The plugin restarts itself if its scheduled reads stop for an hour. To change that, add a configuration line **WATCHDOG_TIMEOUT** (seconds, `0` turns it off).\n- **Force Update** (controller or any device) reads the station right away. **Restart Plugin** restarts without removing anything.\n- A module's **Connected** item shows Offline when Netatmo says it is unreachable. The controller **Status** shows Not Connected when the plugin cannot reach Netatmo.\n")
         self.poly.subscribe(self.poly.START, self.__start, address)
         self.poly.subscribe(self.poly.STOP, self.__stop)
         self.poly.subscribe(self.poly.POLL, self.__poll)
@@ -35,6 +35,7 @@ class Controller(udi_interface.Node):
         self.poly.subscribe(self.poly.DELNODEDONE, self.__removeNodeDoneHandler)
         self.poly.subscribe(self.poly.DISCOVER, self.discover)
         self.poly.subscribe(self.poly.BONJOUR, self.__bonjourHandler)
+        self.poly.subscribe(self.poly.OAUTH, self.__oauthHandler)
         self.poly.addNode(self, conn_status='ST')
 
     def __start(self):
@@ -80,6 +81,13 @@ class Controller(udi_interface.Node):
     def __customDataHandler(self, data):
         LOGGER.debug("%s: custom data: %s", self.name, data)
 
+    def __oauthHandler(self, token):
+        try:
+            import netatmo_nodes as nn
+            nn.signed_in(self, token)
+        except Exception as ex:
+            LOGGER.error('%s: sign-in failed: %s', self.name, ex)
+
     def __bonjourHandler(self, response):
         LOGGER.debug("%s: bonjour: %s", self.name, response)
 
@@ -103,7 +111,7 @@ class Controller(udi_interface.Node):
             real(ctrl, key, text)
 
         nn._notice = notice
-        LOGGER.warning('Netatmo Weather 2.0.0 starting')
+        LOGGER.warning('Netatmo Weather 2.1.1 starting')
         nn.poll(self, add_nodes=True)
 
     def stop(self, *args, **kwargs):
@@ -127,8 +135,10 @@ class Controller(udi_interface.Node):
         import netatmo_nodes as nn
         nn.configure(self, params)
 
-    def customParamHandler(self, *args, **kwargs):
-        pass
+    def customParamHandler(self, key=None, data=None, *args, **kwargs):
+        if key == 'oauth':
+            import netatmo_nodes as nn
+            nn.shared_app(data)
 
     def update(self, *args, **kwargs):
         import netatmo_nodes as nn

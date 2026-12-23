@@ -131,7 +131,7 @@ def _common(node, d):
     _set(node, 'ST', 1 if d.get('reachable', True) else 0)
 
 
-_c = {'cid': '', 'secret': '', 'tok': {}, 'error': '', 'path': None, 'lock': threading.Lock()}
+_c = {'cid': '', 'secret': '', 'own': ('', ''), 'shared': ('', ''), 'tok': {}, 'error': '', 'path': None, 'lock': threading.Lock()}
 
 
 def _c_init(persist_dir):
@@ -142,6 +142,38 @@ def _c_init(persist_dir):
                 _c['tok'] = json.load(f)
         except Exception:
             _c['tok'] = {}
+        _c_app()
+
+
+def _c_app():
+    # a sign-in made with the Authenticate button belongs to the shared app; a pasted
+    # token belongs to the user's own app. A token only refreshes with its own app.
+    pair = _c['shared'] if _c['tok'].get('source') == 'button' else _c['own']
+    _c['cid'], _c['secret'] = pair
+
+
+def shared_app(data):
+    """The app set up in the store entry, handed to the plugin by PG3."""
+    if isinstance(data, dict) and data.get('client_id') and data.get('client_secret'):
+        with _c['lock']:
+            _c['shared'] = (str(data['client_id']).strip(), str(data['client_secret']).strip())
+            _c_app()
+
+
+def signed_in(ctrl, token):
+    """The user pressed Authenticate; PG3 already traded the code for tokens."""
+    if not (token or {}).get('refresh_token'):
+        LOGGER.error('Authenticate gave no refresh token')
+        return
+    _c_init(ctrl.persist_dir)
+    with _c['lock']:
+        _c['tok'] = {'seed': _c['tok'].get('seed'), 'source': 'button',
+                     'refresh': token['refresh_token'], 'access': token.get('access_token', ''),
+                     'expires': time.time() + int(token.get('expires_in', 10800))}
+        _c_app()
+        _c_save()
+    LOGGER.warning('signed in with the Authenticate button')
+    threading.Thread(target=poll, args=(ctrl,), daemon=True).start()
 
 
 def _c_save():
@@ -155,13 +187,13 @@ def _c_save():
 
 def _c_configure(cid, secret, seed):
     with _c['lock']:
-        _c['cid'] = (cid or '').strip()
-        _c['secret'] = (secret or '').strip()
+        _c['own'] = ((cid or '').strip(), (secret or '').strip())
         seed = (seed or '').strip()
         if seed and seed != _c['tok'].get('seed'):
             LOGGER.warning('a new refresh_token was entered, using it')
             _c['tok'] = {'seed': seed, 'refresh': seed, 'access': '', 'expires': 0}
             _c_save()
+        _c_app()
 
 
 def _c_ready():
@@ -595,13 +627,16 @@ def poll(ctrl, add_nodes=True):
     _watchdog(ctrl)
     if not _c_ready():
         ctrl.setDriver('ST', 0)
-        _notice(ctrl, 'netatmo_setup', 'Netatmo: enter clientID, clientSecret and refresh_token in the plugin configuration (see the configuration help), then restart.')
+        _notice(ctrl, 'netatmo_setup', 'Netatmo: press Authenticate above and sign in to Netatmo. (To use your own Netatmo app instead, open the Configuration tab.)' if _c['shared'][0] else
+                'Netatmo: enter clientID, clientSecret and refresh_token in the plugin configuration (see the configuration help), then restart.')
         return False
     _notice(ctrl, 'netatmo_setup', '')
     devices = _c_stations()
     if devices is None:
         ctrl.setDriver('ST', 0)
-        if _c['error'] == 'auth':
+        if _c['error'] == 'auth' and _c['tok'].get('source') == 'button':
+            _notice(ctrl, 'netatmo_problem', 'Netatmo: sign-in was refused. Press Authenticate and sign in again.')
+        elif _c['error'] == 'auth':
             _notice(ctrl, 'netatmo_problem', 'Netatmo: sign-in was refused. Make a new token at dev.netatmo.com (your app, Token generator, scope read_station) and paste its refresh token into refresh_token, then restart.')
         else:
             _notice(ctrl, 'netatmo_problem', 'Netatmo: could not read the station, will retry at the next poll.')

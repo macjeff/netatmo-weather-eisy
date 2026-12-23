@@ -1,6 +1,14 @@
 # Changelog
 
 
+2.1.1 - December 23, 2026
+- Pro: webhooks start right after you press Authenticate.
+- The sign-in message says where to use your own Netatmo app instead.
+
+2.1.0 - December 23, 2026
+- The Authenticate button is back: sign in without creating a Netatmo developer app.
+- Your own app and refresh token still work.
+
 2.0.0 - December 22, 2026
 - All new code. About 6 requests an hour to Netatmo, and it keeps running through Netatmo errors.
 - Switch each weather station on or off in the configuration.
