@@ -211,6 +211,31 @@
       ]
     },
     {
+      "id": "nt_conn",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0-2",
+          "names": {
+            "0": "Polling",
+            "1": "Polling + webhooks",
+            "2": "Webhooks not working, polling"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nt_count",
+      "ranges": [
+        {
+          "uom": "56",
+          "min": 0,
+          "max": 1000000,
+          "prec": 0
+        }
+      ]
+    },
+    {
       "id": "nt_stamp",
       "ranges": [
         {
@@ -218,6 +243,22 @@
           "min": 0,
           "max": 4294967295,
           "prec": 0
+        }
+      ]
+    },
+    {
+      "id": "nt_test",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0-4",
+          "names": {
+            "0": "Not run",
+            "1": "Testing",
+            "2": "Success",
+            "3": "Webhooks are off",
+            "4": "Failed"
+          }
         }
       ]
     }
@@ -235,6 +276,26 @@
           "editor": "ED_CONTROLLER_ST"
         },
         {
+          "id": "GV0",
+          "name": "Connection",
+          "editor": "nt_conn"
+        },
+        {
+          "id": "GV1",
+          "name": "Webhook messages",
+          "editor": "nt_count"
+        },
+        {
+          "id": "GV3",
+          "name": "Last webhook",
+          "editor": "nt_stamp"
+        },
+        {
+          "id": "GV4",
+          "name": "Webhook test",
+          "editor": "nt_test"
+        },
+        {
           "id": "GV5",
           "name": "Last update",
           "editor": "nt_stamp"
@@ -243,6 +304,10 @@
       "cmds": {
         "sends": [],
         "accepts": [
+          {
+            "id": "TESTCON",
+            "name": "Test Webhook"
+          },
           {
             "id": "DISCOVER",
             "name": "Discover",

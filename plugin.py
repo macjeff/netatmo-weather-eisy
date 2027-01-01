@@ -13,6 +13,10 @@ LOGGER = udi_interface.LOGGER
 class Controller(udi_interface.Node):
     id = 'controller'
     drivers = [{'driver': 'ST', 'value': 0, 'uom': 25, 'name': 'Status'},
+               {'driver': 'GV0', 'value': 0, 'uom': 25, 'name': 'Connection'},
+               {'driver': 'GV1', 'value': 0, 'uom': 56, 'name': 'Webhook messages'},
+               {'driver': 'GV3', 'value': 0, 'uom': 151, 'name': 'Last webhook'},
+               {'driver': 'GV4', 'value': 0, 'uom': 25, 'name': 'Webhook test'},
                {'driver': 'GV5', 'value': 0, 'uom': 151, 'name': 'Last update'}]
     def __init__(self, polyglot, primary='ctl', address='ctl', name='Netatmo Controller'):
         super().__init__(polyglot, primary, address, name)
@@ -22,7 +26,7 @@ class Controller(udi_interface.Node):
         # Synchronization for __start()'s wait-for-configDone gate (see __configDoneHandler).
         self.configDone = threading.Condition()
         self.configDoneAlready = False
-        self.poly.setCustomParamsDoc("## NetatmoWeather setup\n\n## Signing in: which way should I use?\n\n**Press Authenticate.** It is the best choice for almost everyone, with nothing to set up:\n\n1. Leave **clientID**, **clientSecret** and **refresh_token** empty.\n2. Press **Authenticate** on the plugin's page.\n3. Sign in to Netatmo and press **Accept**. Done.\n\nThe plugin never sees your Netatmo password and only asks to read your weather station.\n\n**Already signed in with your own app and it works?** Change nothing.\n\n### Your own Netatmo app (only if you need it)\n\nUse this if the button does not work for you, or you want your own request limit.\n\n1. Go to https://dev.netatmo.com/apps, sign in with your Netatmo account and create an app.\n2. In the plugin's configuration enter **clientID** and **clientSecret** from that page.\n3. On the same page use **Token generator**: tick **read_station**, press **Generate Token**, and paste the **Refresh Token** (not the access token) into **refresh_token**.\n4. Save, then restart the plugin.\n\n### If it does not work\n\n- **No Authenticate button, or an error after pressing it:** use your own app, above.\n- **\"Sign-in was refused\":** sign in again the way you did before.\n- **\"Could not read the station\":** usually Netatmo is busy. The plugin tries again by itself.\n- Whichever way you signed in last is the one used.\n\n## Units\n\nSet **TEMP_UNIT**: `F` for Fahrenheit, inches, mph and inHg, or `C` for Celsius, millimeters, km/h and millibars.\n\n## Standard and Pro\n\n- **Standard** reads your station about every 10 minutes.\n- **Pro** does the same and adds webhooks: Netatmo sends your readings straight to your eisy when your station uploads them, instead of the plugin only asking for them.\n\nAt this time there is no way to upgrade to Pro due to limitations on the UD side.\n\n## Also\n\n- **Station on/off:** each weather station on your account gets a configuration line named **Station <name>**. `1` includes it (the default). Set it to `0` and save: its devices are removed at the next reading (or press **Force Update**). Set it back to `1` to add them again.\n- **Last update** on the controller shows when your station was last read.\n- The plugin restarts itself if its scheduled reads stop for an hour. To change that, add a configuration line **WATCHDOG_TIMEOUT** (seconds, `0` turns it off).\n- **Force Update** (controller or any device) reads the station right away. **Restart Plugin** restarts without removing anything.\n- A module's **Connected** item shows Offline when Netatmo says it is unreachable. The controller **Status** shows Not Connected when the plugin cannot reach Netatmo.\n" + "\n\n## Phone alerts (UD Mobile)\n\nSupports direct UD Mobile alerts, with no program to write: a station or module going offline and a low module battery. Off until you turn them on.\n\n1. On your phone, install the UD Mobile app, sign in to this eisy and allow notifications.\n2. In this plugin's Configuration, add a custom parameter named `phone_alerts` with the value `yes`, and Save.\n3. Optional: to alert one UD Mobile group only, add `alert_group` with the group's name exactly as UD Mobile shows it.\n4. Optional: add `alert_skip` with the alerts you do not want, separated by commas: station, battery.\n5. Reload the eisy page, open the Netatmo Controller node and press **Send Test Alert**.\n\n## Alexa alerts\n\nSupports Alexa alerts (requires the Alexa Devices plugin): your Echo or speaker group says the same alerts. Off until you turn them on.\n\n1. Install **Alexa Devices**, version 2.1 or newer, from the eisy plugin store, and sign it in to Amazon. Page: https://github.com/macjeff/alexa-devices-eisy Forum: https://forum.universal-devices.com/topic/47873-alexa-devices-21-speaks-for-other-plugins/\n2. In this plugin's Configuration, add `alexa_alerts` with the value `yes`, and Save.\n3. Choose the Echo or speaker group: `alexa_device` is its number; leave it empty or 0 for All Devices. To find the number of another one: on the Alexa Devices Announcements node use Set Target to pick it, then open http://YOUR-EISY-ADDRESS/rest/nodes/NODE-ADDRESS in a web browser (NODE-ADDRESS is the address shown for that node in the Nodes list, such as n057_say) and sign in with your eisy login. On the line that names your Echo or group, the number after value= is what to type. Do not count places in the list, because numbers can be skipped. Speaker groups work too, so one group can reach many Echos.\n4. Optional: `alexa_message` for your own wording, with {what} where the alert goes. Start it with `[announce]` for a chime.\n5. Press **Send Test Alert**. The Echo says it within a few seconds.\n\n`alert_skip` applies to both. Alerts are checked once a minute, starting a few minutes after the plugin starts. They are extra notice only." + '\n\n## Plugin notices\n\nThe messages this plugin shows on its own page about a problem (a failed sign-in, a lost connection and the like) can also alert you. Each is a separate setting, off until you add it: add a custom parameter named `Alert on plugin problem to UD Mobile` with the value `yes`, and/or one named `Alert on plugin problem to Alexa` with the value `yes`, then Save. Optional: `notice_group` sends the UD Mobile ones to another group than `alert_group`. Each problem is sent once, when it first appears. Alexa speaks on the Echo or speaker group set in `alexa_device` (empty or 0 is All Devices) and needs the Alexa Devices plugin.')
+        self.poly.setCustomParamsDoc("## NetatmoWeather Pro setup\n\n## Signing in: which way should I use?\n\n**Press Authenticate.** It is the best choice for almost everyone, with nothing to set up:\n\n1. Leave **clientID**, **clientSecret** and **refresh_token** empty.\n2. Press **Authenticate** on the plugin's page.\n3. Sign in to Netatmo and press **Accept**. Done.\n\nThe plugin never sees your Netatmo password and only asks to read your weather station.\n\n**Already signed in with your own app and it works?** Change nothing.\n\n### Your own Netatmo app (only if you need it)\n\nUse this if the button does not work for you, or you want your own request limit.\n\n1. Go to https://dev.netatmo.com/apps, sign in with your Netatmo account and create an app.\n2. In the plugin's configuration enter **clientID** and **clientSecret** from that page.\n3. On the same page use **Token generator**: tick **read_station**, press **Generate Token**, and paste the **Refresh Token** (not the access token) into **refresh_token**.\n4. Save, then restart the plugin.\n\n### If it does not work\n\n- **No Authenticate button, or an error after pressing it:** use your own app, above.\n- **\"Sign-in was refused\":** sign in again the way you did before.\n- **\"Could not read the station\":** usually Netatmo is busy. The plugin tries again by itself.\n- Whichever way you signed in last is the one used.\n\n## Units\n\nSet **TEMP_UNIT**: `F` for Fahrenheit, inches, mph and inHg, or `C` for Celsius, millimeters, km/h and millibars.\n\n## Standard and Pro\n\n- **Standard** reads your station about every 10 minutes.\n- **Pro** does the same and adds webhooks: Netatmo sends your readings straight to your eisy when your station uploads them, instead of the plugin only asking for them.\n\nAt this time there is no way to upgrade to Pro due to limitations on the UD side.\n\n## Webhooks (Pro)\n\n**What is a webhook?** Normally the plugin has to ask Netatmo for your readings (polling). With a webhook it works the other way round too: when your station uploads, Netatmo sends the new readings straight to your eisy, so you don't wait for the next time the plugin asks. In testing, messages arrived about every 10 minutes. How often they come is up to Netatmo.\n\nPolling never stops. The plugin still reads your station about every 10 minutes, so you keep getting data even if no messages arrive. Readings from a message go to your devices at once, and a later read with older data does not replace them.\n\n**Setting up webhooks**\n\n1. Finish the sign-in setup above.\n2. Turn on PG3 Remote Access for your eisy: log in at https://my.isy.io, then **Select Tool | PG3 | Remote connection**. It should read **Current status: Connected**. If you have to turn it on, your eisy will reboot.\n3. In the plugin's configuration leave **Use webhooks** checked (it is on by default).\n4. Restart the plugin. It tests the connection and registers your eisy's address with your Netatmo app.\n5. On the controller, **Connection** should show **Polling + webhooks**. Press **Test Webhook** at any time; **Webhook test** should show **Success**.\n\n**On the controller**\n\n- **Connection**: Polling, Polling + webhooks, or Webhooks not working (polling carries on).\n- **Webhook messages**: how many have arrived since the plugin started.\n- **Last webhook**: when the latest one arrived.\n- **Webhook test** and the **Test Webhook** button.\n\n**Good to know**\n\n- Messages travel through the Universal Devices portal.\n- Readings are used only when the message carries Netatmo's signature for your app.\n- Each message is saved in the plugin's folder on your eisy.\n- Unchecking **Use webhooks** removes the address from Netatmo and leaves polling only.\n\n## Also\n\n- **Station on/off:** each weather station on your account gets a configuration line named **Station <name>**. `1` includes it (the default). Set it to `0` and save: its devices are removed at the next reading (or press **Force Update**). Set it back to `1` to add them again.\n- **Last update** on the controller shows when your station was last read.\n- The plugin restarts itself if its scheduled reads stop for an hour. To change that, add a configuration line **WATCHDOG_TIMEOUT** (seconds, `0` turns it off).\n- **Force Update** (controller or any device) reads the station right away. **Restart Plugin** restarts without removing anything.\n- A module's **Connected** item shows Offline when Netatmo says it is unreachable. The controller **Status** shows Not Connected when the plugin cannot reach Netatmo.\n" + "\n\n## Phone alerts (UD Mobile)\n\nSupports direct UD Mobile alerts, with no program to write: a station or module going offline, a low module battery, and webhooks no longer working. Off until you turn them on.\n\n1. On your phone, install the UD Mobile app, sign in to this eisy and allow notifications.\n2. In this plugin's Configuration, add a custom parameter named `phone_alerts` with the value `yes`, and Save.\n3. Optional: to alert one UD Mobile group only, add `alert_group` with the group's name exactly as UD Mobile shows it.\n4. Optional: add `alert_skip` with the alerts you do not want, separated by commas: station, battery, webhooks.\n5. Reload the eisy page, open the Netatmo Controller node and press **Send Test Alert**.\n\n## Alexa alerts\n\nSupports Alexa alerts (requires the Alexa Devices plugin): your Echo or speaker group says the same alerts. Off until you turn them on.\n\n1. Install **Alexa Devices**, version 2.2 or newer (2.1 works with Echo numbers only), from the eisy plugin store, and sign it in to Amazon. Page: https://github.com/macjeff/alexa-devices-eisy Forum: https://forum.universal-devices.com/topic/47873-alexa-devices-21-speaks-for-other-plugins/\n2. In this plugin's Configuration, add `alexa_alerts` with the value `yes`, and Save.\n3. Choose the Echo (optional). **alexa_device**: which Echo speaks. Empty = every Echo. Type the Echo's name (Kitchen) or its number (5). The number is shown in the Alexa Devices Set Target list, like Kitchen (5). Names need Alexa Devices 2.2 or newer. Then press Send Test Alert to hear which Echo speaks.\n4. Optional: `alexa_message` for your own wording, with {what} where the alert goes. Start it with `[announce]` for a chime.\n5. Press **Send Test Alert**. The Echo says it within a few seconds.\n\n`alert_skip` applies to both. Alerts are checked once a minute, starting a few minutes after the plugin starts. They are extra notice only." + '\n\n## Plugin notices\n\nThe messages this plugin shows on its own page about a problem (a failed sign-in, a lost connection and the like) can also alert you. Each is a separate setting, off until you add it: add a custom parameter named `Alert on plugin problem to UD Mobile` with the value `yes`, and/or one named `Alert on plugin problem to Alexa` with the value `yes`, then Save. Optional: `notice_group` sends the UD Mobile ones to another group than `alert_group`. Each problem is sent once, when it first appears. Alexa speaks on the Echo or speaker group set in `alexa_device` (empty or 0 is All Devices) and needs the Alexa Devices plugin.')
         self.poly.subscribe(self.poly.START, self.__start, address)
         self.poly.subscribe(self.poly.STOP, self.__stop)
         self.poly.subscribe(self.poly.POLL, self.__poll)
@@ -85,6 +89,8 @@ class Controller(udi_interface.Node):
         try:
             import netatmo_nodes as nn
             nn.signed_in(self, token)
+            import netatmo_hook as nh
+            nh.resigned(self)
         except Exception as ex:
             LOGGER.error('%s: sign-in failed: %s', self.name, ex)
 
@@ -115,22 +121,27 @@ class Controller(udi_interface.Node):
             real(ctrl, key, text)
 
         nn._notice = notice
-        LOGGER.warning('Netatmo Weather 2.1.1 starting')
-        nn.poll(self, add_nodes=True)
+        LOGGER.warning('Netatmo Weather %s Pro starting', __import__('version').ud_plugin_version)
+        import netatmo_hook as nh
+        nh.read(self, add_nodes=True)
+        nh.start(self)
 
     def stop(self, *args, **kwargs):
         pass
 
     def discover(self, *args, **kwargs):
         import netatmo_nodes as nn
-        nn.poll(self, add_nodes=True)
+        import netatmo_hook as nh
+        nh.read(self, add_nodes=True)
 
     def shortPoll(self, *args, **kwargs):
         import netatmo_nodes as nn
-        nn.poll(self, add_nodes=False)
+        import netatmo_hook as nh
+        nh.read(self)
 
     def longPoll(self, *args, **kwargs):
-        pass
+        import netatmo_hook as nh
+        nh.hourly(self)
 
     def processConfig(self, config, *args, **kwargs):
         pass
@@ -138,16 +149,23 @@ class Controller(udi_interface.Node):
     def parameterHandler(self, params, *args, **kwargs):
         self._params = dict(params or {})
         import netatmo_nodes as nn
+        import netatmo_hook as nh
         nn.configure(self, params)
+        nh.setting(self, params)
 
     def customParamHandler(self, key=None, data=None, *args, **kwargs):
         if key == 'oauth':
             import netatmo_nodes as nn
             nn.shared_app(data)
 
+    def testcon(self, *args, **kwargs):
+        import netatmo_hook as nh
+        nh.test(self)
+
     def update(self, *args, **kwargs):
         import netatmo_nodes as nn
-        nn.poll(self, add_nodes=False)
+        import netatmo_hook as nh
+        nh.read(self)
 
     def restart(self, *args, **kwargs):
         LOGGER.warning('Restart Plugin command received, restarting in 2 seconds')
@@ -160,4 +178,4 @@ class Controller(udi_interface.Node):
         say_alerts.test(self, '_params')
 
     # --- command dispatch (profile cmds.accepts; see udi_interface.Node.runCmd) ---
-    commands = {'DISCOVER': discover, 'UPDATE': update, 'RESTART': restart, 'TESTALERT': testalert}
+    commands = {'TESTCON': testcon, 'DISCOVER': discover, 'UPDATE': update, 'RESTART': restart, 'TESTALERT': testalert}

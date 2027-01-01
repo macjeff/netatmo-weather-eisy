@@ -12,4 +12,5 @@ RULES = [
     ('wind', 'GV7', 'battery', {4, 5}, {4: 'is low', 5: 'is very low', 0: 'full', 1: 'full', 2: 'high', 3: 'medium'}, (0, 1, 2, 3)),
     ('rain', 'ST', 'station', {0}, {0: 'is offline', 1: 'online'}, (1,)),
     ('rain', 'GV4', 'battery', {4, 5}, {4: 'is low', 5: 'is very low', 0: 'full', 1: 'full', 2: 'high', 3: 'medium'}, (0, 1, 2, 3)),
+    ('controller', 'GV0', 'webhooks', {2}, {2: 'are not working, polling instead', 1: 'working'}, (0, 1)),
 ]
